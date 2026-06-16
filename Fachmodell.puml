@@ -1,0 +1,114 @@
+@startuml
+
+rectangle "Mensch" {
+    class "Mensch" as Mensch {
+        Biometrie
+        Diagnose
+        Laborbericht
+        --
+        bmi() : Bmi
+        grundumsatz() : Kcal
+        leistungsumsatz() : Kcal
+        flüssigkeitsbedarf() : ml
+    }
+    class "Geschmack" as Geschmack {
+    }
+    class "Diagnose" as Diagnose {
+        Datum
+        Text
+    }
+    class Biometrie {
+        Datum
+        Geschlecht : M|W|D
+        Körpergröße : Cm
+        Gewicht : Kg
+    }
+    class "Allergie" as Allergie
+    class "Unverträglichkeit" as Unvertraeglichkeit
+    class "Laborbericht" as Laborbericht {
+        Datum
+        Bezeichnung : Text
+        Notizen : Text
+        Laborwerte : Laborwert
+    }
+    class "Laborwert" as Laborwert {
+        Bezeichnung
+        Wert
+        Einheit
+    }
+    Laborbericht "1" *-- "1..*" Laborwert
+    Mensch "1" -l- "1..*" Biometrie
+    Mensch "1" -r- "1..*" Geschmack : hat >
+    Mensch "1" -- "1..*" Diagnose
+    Mensch "1" --- "0..*" Unvertraeglichkeit : > hat
+    Mensch "1" --- "0..*" Allergie : > hat
+    Mensch "1" -- "0..*" Laborbericht : > hat
+}
+
+rectangle "Ernährung" {
+    class "Bedarf" as Bedarf
+    Mensch -u- Bedarf : < abgestimmt
+    class "Gericht" as Gericht {
+        Bezeichnung
+        Zubereitung
+    }
+    Bedarf -d- Gericht : < bedient
+}
+
+rectangle "Lebensmittel" {
+    class "Gruppe" as Gruppe {
+        Bezeichnung
+    }
+    class "Lebensmittel" as Lebensmittel {
+        Bezeichnung
+        Gruppe
+        Zubereitung
+    }
+    abstract class "Inhaltsstoff" as Inhaltsstoff {
+        Bezeichnung
+        Menge
+        Masseinheit
+    }
+    Lebensmittel "1" *-u- "1" Gruppe
+    Lebensmittel "1" *-r- "1..*" Inhaltsstoff : > besteht aus
+
+    class "Eiweiß" as Eiweiss
+    Inhaltsstoff <|-- Eiweiss
+
+    class "Kohlenhydrate" as Kohlenhydrate
+    Inhaltsstoff <|--- Kohlenhydrate
+
+    abstract class "Vitamin" as Vitamin
+    Inhaltsstoff <|-- Vitamin
+    Vitamin <|-- Vitamin_C
+
+    abstract class "Mineralstoff" as Mineralstoff
+    Inhaltsstoff <|--- Mineralstoff
+    Mineralstoff <|-- Magnesium
+
+    class "Fette und Öle" as FO
+    Inhaltsstoff <|-- FO
+
+    class "Salz" as Salz
+    Inhaltsstoff <|--- Salz
+
+    abstract class "Zucker" as Zucker
+    Inhaltsstoff <|-- Zucker
+    class "Fructose" as Zucker_Fructose
+    Zucker <|-- Zucker_Fructose
+
+    class "Aromen" as Aromen
+    Inhaltsstoff <|--- Aromen
+
+    class "Zusatzstoffe" as ZS
+    Inhaltsstoff <|-- ZS
+}
+
+Geschmack "1" -- "1" Lebensmittel
+Allergie "1" -- "1" Lebensmittel
+Unvertraeglichkeit "1" -- "1" Lebensmittel
+Bedarf -- Gruppe : > an
+
+Gericht "1" *-- "1..*" Gruppe : > besteht aus
+
+@enduml
